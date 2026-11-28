@@ -1,0 +1,17 @@
+#include "wdt.h"
+#include "nrf52.h"
+
+#define WDT_TIMEOUT_TICKS (32768UL * 8UL)
+
+void wdt_start(void)
+{
+    REG32(NRF_WDT_BASE + WDT_CRV) = WDT_TIMEOUT_TICKS;
+    REG32(NRF_WDT_BASE + WDT_CONFIG) = WDT_CONFIG_SLEEP_RUN | WDT_CONFIG_HALT_PAUSE;
+    REG32(NRF_WDT_BASE + WDT_RREN) = 1UL;
+    REG32(NRF_WDT_BASE + WDT_TASKS_START) = 1UL;
+}
+
+void wdt_feed(void)
+{
+    REG32(NRF_WDT_BASE + WDT_RR0) = WDT_RR_MAGIC;
+}
